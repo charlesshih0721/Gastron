@@ -4,6 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>美味快點 FoodOrder｜線上點餐與外送平台</title>
+  <!-- PWA：讓瀏覽器找到安裝資訊與 APP 圖示 -->
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#06C167" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
@@ -3857,6 +3861,21 @@
       detectPythonBackend();
     });
     switchTab("home");
+  </script>
+
+  <!-- PWA：在 HTTPS（GitHub Pages）環境註冊 Service Worker -->
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js", { scope: "./" })
+          .then((registration) => {
+            console.log("FoodOrder Service Worker 已註冊：", registration.scope);
+          })
+          .catch((error) => {
+            console.error("FoodOrder Service Worker 註冊失敗：", error);
+          });
+      });
+    }
   </script>
 </body>
 </html>
