@@ -6,16 +6,16 @@
   "background_color": "#ffffff",
   "theme_color": "#06C167",
   "orientation": "portrait",
-  "icons": [
+"icons": [
     {
-      "src": "https://i.ibb.co/TDLVn0dD/Gemini-Generated-Image-xq9p0nxq9p0nxq9p.jpg",
+      "src": "./icon.png",
       "sizes": "192x192",
-      "type": "image/jpeg"
+      "type": "image/png"
     },
     {
-      "src": "https://i.ibb.co/TDLVn0dD/Gemini-Generated-Image-xq9p0nxq9p0nxq9p.jpg",
+      "src": "./icon.png",
       "sizes": "512x512",
-      "type": "image/jpeg"
+      "type": "image/png"
     }
   ]
 }
