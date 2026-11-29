@@ -1065,14 +1065,47 @@
         address: "台中市霧峰區中正路918號",
         min_order: 150,
         hours: "11:00–22:30",
-        notice: "大比薩現點現烤約需 15 分鐘，支援升級芝心餅皮。",
+        notice: "比薩現點現烤約需 15 分鐘；點選比薩可開啟點餐機模式自由選擇「小比薩 / 大比薩」、餅皮升級（芝心/松露）與起司加量。",
         cover: "https://i.ibb.co/fV5TWqKv/Gemini-Generated-Image-9o38b79o38b79o38.jpg",
-        tags: ["芝心餅皮", "超級總匯", "聚餐首選"],
+        tags: ["和風章魚燒", "芝心餅皮", "超級總匯", "冰藏起司塔"],
+        combo_brand: "pizzahut",
+        custom_categories: ["全部", "經典口味比薩", "海陸奢華比薩", "個人比薩", "熱烤副食拼盤", "巴斯克＆甜點", "飲料"],
+        custom_addons: {
+          "加購BBQ烤雞(2翅2腿)": 115,
+          "加購黃金和風鱈魚塊(5塊)": 85,
+          "加購薯金幣(小份)": 49,
+          "加購冰藏起司塔(1顆)": 65
+        },
         menu: [
-          { id: "m1101", name: "超級總匯大比薩（13吋）", category: "主食", price: 720, desc: "美式臘腸、義大利肉腸、火腿、洋蔥、青椒與莫札瑞拉起司", img: "https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=400&q=80" },
-          { id: "m1102", name: "和風章魚燒個人比薩套餐", category: "套餐", price: 189, desc: "章魚燒個人比薩＋黃金和風鱈魚塊＋罐裝可樂", img: "https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?auto=format&fit=crop&w=400&q=80" },
-          { id: "m1103", name: "冰藏起司塔（2入）", category: "甜點", price: 120, desc: "法國乳酪烘烤，冰涼入口即化", img: "https://images.unsplash.com/photo-1565958011703-44f9829ba187?auto=format&fit=crop&w=400&q=80" },
-          { id: "m1104", name: "可口可樂（1.25L）", category: "飲料", price: 55, is_drink: true, desc: "派對分享瓶裝氣泡可樂", img: "https://images.unsplash.com/photo-1622483767028-3f66f32aef97?auto=format&fit=crop&w=400&q=80" }
+          { id: "m1101", name: "和風章魚燒比薩", category: "經典口味比薩", price: 460, allow_combo: true, kiosk_preset: "ph_pizza_seafood", desc: "鮮美章魚塊、彈牙花枝搭配照燒醬、美乃滋與舞動柴魚片，必勝客銷售冠軍", img: "https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?auto=format&fit=crop&w=400&q=80" },
+          { id: "m1102", name: "超級總匯比薩", category: "經典口味比薩", price: 460, allow_combo: true, kiosk_preset: "ph_pizza_classic", desc: "美式臘腸、義大利肉腸、火腿、牛肉丸搭配青椒、洋蔥、蘑菇與莫札瑞拉起司", img: "https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=400&q=80" },
+          { id: "m1103", name: "夏威夷比薩", category: "經典口味比薩", price: 370, allow_combo: true, kiosk_preset: "ph_pizza_classic", desc: "嚴選煙燻火腿片搭配酸甜多汁鳳梨塊與香濃牽絲莫札瑞拉起司，大小朋友最愛", img: "https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?auto=format&fit=crop&w=400&q=80" },
+          { id: "m1104", name: "鐵板雙牛比薩", category: "經典口味比薩", price: 460, allow_combo: true, kiosk_preset: "ph_pizza_meat", desc: "黑胡椒牛柳與鮮嫩牛肉丸雙重享受，搭配蘑菇、洋蔥與濃郁黑胡椒醬汁", img: "https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=400&q=80" },
+          { id: "m1105", name: "韓式泡菜燒肉比薩", category: "經典口味比薩", price: 430, allow_combo: true, kiosk_preset: "ph_pizza_meat", desc: "道地酸辣韓式泡菜搭配秘製照燒豬肉片與青蔥，微辣開胃超涮嘴", img: "https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?auto=format&fit=crop&w=400&q=80" },
+          { id: "m1106", name: "四小福比薩（素食可）", category: "經典口味比薩", price: 370, allow_combo: true, kiosk_preset: "ph_pizza_classic", desc: "香甜玉米粒、鮮嫩蘑菇、青椒與黑橄欖搭配雙倍起司，清爽不膩口", img: "https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=400&q=80" },
+
+          { id: "m1107", name: "海鮮比薩", category: "海陸奢華比薩", price: 490, allow_combo: true, kiosk_preset: "ph_pizza_seafood", desc: "鮮甜大蝦仁、Q彈花枝圈、蟹味絲搭配香濃起司與新鮮洋蔥，滿滿海味", img: "https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=400&q=80" },
+          { id: "m1108", name: "星級白醬海鮮比薩", category: "海陸奢華比薩", price: 520, allow_combo: true, kiosk_preset: "ph_pizza_seafood", desc: "法式奶油白醬基底鋪滿鮮蝦、干貝與花枝，融合帕瑪森與莫札瑞拉起司", img: "https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?auto=format&fit=crop&w=400&q=80" },
+          { id: "m1109", name: "德國農夫香腸比薩", category: "海陸奢華比薩", price: 490, allow_combo: true, kiosk_preset: "ph_pizza_meat", desc: "煙燻德式香腸切片搭配培根、馬鈴薯丁與濃郁切達起司醬，歐式豪邁風味", img: "https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=400&q=80" },
+          { id: "m1110", name: "炙燒明太子嫩雞比薩", category: "海陸奢華比薩", price: 520, allow_combo: true, kiosk_preset: "ph_pizza_meat", desc: "鮮嫩照燒雞腿肉淋上日本明太子美乃滋高溫炙燒，鹹香濃郁層次豐富", img: "https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?auto=format&fit=crop&w=400&q=80" },
+
+          { id: "m1111", name: "和風章魚燒個人比薩（6吋）", category: "個人比薩", price: 135, kiosk_preset: "ph_pizza_seafood", desc: "獨享剛剛好！經典和風章魚燒個人 6 吋比薩，現點現烤熱騰騰出爐", img: "https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?auto=format&fit=crop&w=400&q=80" },
+          { id: "m1112", name: "夏威夷個人比薩（6吋）", category: "個人比薩", price: 115, kiosk_preset: "ph_pizza_classic", desc: "煙燻火腿與酸甜鳳梨搭配香濃起司，一人獨享超滿足", img: "https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=400&q=80" },
+          { id: "m1113", name: "雙層美式臘腸個人比薩（6吋）", category: "個人比薩", price: 125, kiosk_preset: "ph_pizza_meat", desc: "滿滿微辣美式臘腸鋪滿金黃餅皮，經典美式濃郁滋味", img: "https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?auto=format&fit=crop&w=400&q=80" },
+          { id: "m1114", name: "個人比薩超值獨享套餐", category: "個人比薩", price: 189, kiosk_preset: "ph_pizza_classic", desc: "6吋個人比薩＋黃金和風鱈魚塊(3塊)＋薯金幣＋330ml 罐裝百事可樂", img: "https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=400&q=80" },
+
+          { id: "m1115", name: "HOT 燒大拼盤（聚餐必點）", category: "熱烤副食拼盤", price: 499, desc: "BBQ厚燒醬烤腿排(4塊)＋黃金和風鱈魚塊(8塊)＋德國芝心腸(6條)＋薯金幣", img: "https://images.unsplash.com/photo-1626645738196-c2a7c87a8f58?auto=format&fit=crop&w=400&q=80" },
+          { id: "m1116", name: "BBQ 厚燒醬烤雞腿翅（4翅4腿）", category: "熱烤副食拼盤", price: 220, desc: "特調美式煙燻 BBQ 醬汁刷烤入味，外皮微焦鮮嫩多汁", img: "https://images.unsplash.com/photo-1626645738196-c2a7c87a8f58?auto=format&fit=crop&w=400&q=80" },
+          { id: "m1117", name: "黃金和風鱈魚塊（10塊）", category: "熱烤副食拼盤", price: 145, desc: "嚴選深海阿拉斯加鱈魚烘烤金黃酥脆，附特製塔塔沾醬", img: "https://images.unsplash.com/photo-1562967914-608f82629710?auto=format&fit=crop&w=400&q=80" },
+          { id: "m1118", name: "德國芝心腸（6條）", category: "熱烤副食拼盤", price: 135, desc: "脆彈德式香腸咬開流出香濃切達起司，大人小孩都愛吃", img: "https://images.unsplash.com/photo-1573080496219-bb080dd4f877?auto=format&fit=crop&w=400&q=80" },
+          { id: "m1119", name: "黃金薯金幣（大份）", category: "熱烤副食拼盤", price: 79, desc: "一口大小金黃酥脆薯餅，免油炸烘烤清爽不油膩", img: "https://images.unsplash.com/photo-1573080496219-bb080dd4f877?auto=format&fit=crop&w=400&q=80" },
+
+          { id: "m1120", name: "冰藏起司塔（6入禮盒）", category: "巴斯克＆甜點", price: 329, is_drink: false, desc: "法國與紐西蘭雙重乳酪低溫烘烤，冰涼綿密如冰淇淋般入口即化", img: "https://images.unsplash.com/photo-1565958011703-44f9829ba187?auto=format&fit=crop&w=400&q=80" },
+          { id: "m1121", name: "半熟起司塔（單顆）", category: "巴斯克＆甜點", price: 65, is_drink: false, desc: "酥脆塔皮盛裝濃郁流心乳酪餡，餐後甜點最佳選擇", img: "https://images.unsplash.com/photo-1565958011703-44f9829ba187?auto=format&fit=crop&w=400&q=80" },
+          { id: "m1122", name: "濃郁巴斯克生日蛋糕（8吋）", category: "巴斯克＆甜點", price: 888, is_drink: false, desc: "焦糖微苦外皮與濕潤綿密乳酪內餡，慶生聚會人氣甜點", img: "https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&w=400&q=80" },
+
+          { id: "m1123", name: "百事可樂（1.25L 分享瓶）", category: "飲料", price: 55, is_drink: true, desc: "聚餐分享必備冰涼氣泡百事可樂", img: "https://images.unsplash.com/photo-1622483767028-3f66f32aef97?auto=format&fit=crop&w=400&q=80" },
+          { id: "m1124", name: "七喜汽水（1.25L 分享瓶）", category: "飲料", price: 55, is_drink: true, desc: "清爽檸檬萊姆氣泡飲，搭配起司比薩最解膩", img: "https://images.unsplash.com/photo-1622483767028-3f66f32aef97?auto=format&fit=crop&w=400&q=80" }
         ]
       },
       {
@@ -1974,7 +2007,7 @@
       startCheckoutFlow();
     }
 
-    // 麥當勞／肯德基點餐機套餐與食材配方庫（0 / 1 / 2 步進控制，核心主料 min: 1 不可歸零）
+    // 麥當勞／肯德基／必勝客點餐機套餐與食材配方庫（0 / 1 / 2 步進控制，核心主料 min: 1 不可歸零）
     const BRAND_COMBOS = {
       mcd: [
         { id: "single", label: "單點主餐", price: 0, desc: "僅單點此項主餐", hasFries: false, hasSauce: false },
@@ -1988,17 +2021,26 @@
         { id: "kfc_b", label: "B 雞汁飯配餐（雞汁風味飯 + 中杯飲）", price: 56, desc: "香Q雞汁風味飯搭配中杯飲料", hasFries: false, hasSauce: false },
         { id: "kfc_c", label: "C 雙享配餐（超極酥原味蛋撻 + 脆薯(小) + 中杯飲）", price: 82, desc: "招牌蛋撻＋小份脆薯＋中杯飲料", hasFries: false, hasSauce: false },
         { id: "kfc_xl", label: "XL 全明星配餐（咔啦脆雞1塊 + 脆薯 + 蛋撻 + 中杯飲）", price: 118, desc: "超飽足 4 件套全明星豪華組合", hasFries: true, hasSauce: false }
+      ],
+      pizzahut: [
+        { id: "single", label: "9吋小比薩（鬆厚餅皮）", price: 0, desc: "適合 2–3 人享用（單點原價）", hasFries: false, hasSauce: false },
+        { id: "ph_small_cheese", label: "9吋小比薩 · 升級經典芝心餅皮", price: 75, desc: "餅皮外圈包覆滿滿香濃莫札瑞拉芝心起司", hasFries: false, hasSauce: false },
+        { id: "ph_large", label: "13吋大比薩（鬆厚餅皮）", price: 260, desc: "適合 4–6 人派對聚餐大份量", hasFries: false, hasSauce: false },
+        { id: "ph_large_cheese", label: "13吋大比薩 · 升級經典芝心餅皮", price: 360, desc: "13吋大比薩搭配經典牽絲芝心餅皮", hasFries: false, hasSauce: false },
+        { id: "ph_large_truffle", label: "13吋大比薩 · 升級帕瑪森松露餅皮", price: 375, desc: "頂級義式黑松露醬融合帕瑪森起司餅皮", hasFries: false, hasSauce: false }
       ]
     };
 
     const BRAND_DRINKS = {
       mcd: ["可口可樂（中）", "無糖綠茶（冰/中）", "檸檬風味紅茶（冰/中）", "雪碧（中）", "熱美式咖啡（+$10）"],
-      kfc: ["百事可樂（中）", "冰無糖茉莉綠茶（中）", "七喜（中）", "冰檸檬紅茶（中）", "經典冰拿鐵（+$15）"]
+      kfc: ["百事可樂（中）", "冰無糖茉莉綠茶（中）", "七喜（中）", "冰檸檬紅茶（中）", "經典冰拿鐵（+$15）"],
+      pizzahut: ["無需加購飲料", "百事可樂 1.25L（+$45）", "七喜汽水 1.25L（+$45）", "飛想茶檸檬紅茶 1.25L（+$45）"]
     };
 
     const BRAND_SAUCES = {
       mcd: ["糖醋醬", "蜂蜜芥末醬", "泰式香辣醬", "不需要沾醬"],
-      kfc: ["糖醋醬", "蜂蜜芥末醬", "椒鹽粉包", "不需要沾醬"]
+      kfc: ["糖醋醬", "蜂蜜芥末醬", "椒鹽粉包", "不需要沾醬"],
+      pizzahut: ["隨餐附辣椒粉包與胡椒包", "不需要調味粉包"]
     };
 
     const KIOSK_PRESETS = {
@@ -2114,6 +2156,27 @@
       ],
       kfc_eggtart_box: [
         { name: "163層超極酥撻皮與奶蛋餡", core: true, min: 1, max: 1, defaultQty: 1, extraPrice: 0 }
+      ],
+      ph_pizza_seafood: [
+        { name: "現烤手拍比薩餅皮", core: true, min: 1, max: 1, defaultQty: 1, extraPrice: 0 },
+        { name: "海味餡料（章魚／鮮蝦／花枝）", core: true, min: 1, max: 2, defaultQty: 1, extraPrice: 65 },
+        { name: "雙倍莫札瑞拉牽絲起司", core: false, min: 0, max: 2, defaultQty: 1, extraPrice: 45 },
+        { name: "和風照燒醬與美乃滋", core: false, min: 0, max: 2, defaultQty: 1, extraPrice: 0 },
+        { name: "新鮮洋蔥絲與甜椒", core: false, min: 0, max: 2, defaultQty: 1, extraPrice: 0 }
+      ],
+      ph_pizza_classic: [
+        { name: "現烤手拍比薩餅皮", core: true, min: 1, max: 1, defaultQty: 1, extraPrice: 0 },
+        { name: "招牌經典主餡料", core: true, min: 1, max: 2, defaultQty: 1, extraPrice: 55 },
+        { name: "雙倍莫札瑞拉牽絲起司", core: false, min: 0, max: 2, defaultQty: 1, extraPrice: 45 },
+        { name: "義式番茄紅醬基底", core: false, min: 0, max: 2, defaultQty: 1, extraPrice: 0 },
+        { name: "新鮮洋蔥、青椒與蘑菇", core: false, min: 0, max: 2, defaultQty: 1, extraPrice: 0 }
+      ],
+      ph_pizza_meat: [
+        { name: "現烤手拍比薩餅皮", core: true, min: 1, max: 1, defaultQty: 1, extraPrice: 0 },
+        { name: "豪邁肉類主餡料（牛柳／香腸／嫩雞）", core: true, min: 1, max: 2, defaultQty: 1, extraPrice: 65 },
+        { name: "雙倍莫札瑞拉牽絲起司", core: false, min: 0, max: 2, defaultQty: 1, extraPrice: 45 },
+        { name: "特製風味醬汁", core: false, min: 0, max: 2, defaultQty: 1, extraPrice: 0 },
+        { name: "新鮮洋蔥與蘑菇切片", core: false, min: 0, max: 2, defaultQty: 1, extraPrice: 0 }
       ]
     };
 
@@ -2316,7 +2379,10 @@
           const drink = document.getElementById("kiosk-combo-drink")?.value || "";
           if (drink.includes("+$10")) extraCost += 10;
           if (drink.includes("+$15")) extraCost += 15;
-          let comboText = `${combo.label.split("（")[0]}（${drink}）`;
+          if (drink.includes("+$45")) extraCost += 45;
+          let comboText = drink && drink !== "無需加購飲料"
+            ? `${combo.label.split("（")[0]}（${drink}）`
+            : `${combo.label.split("（")[0]}`;
           if (combo.hasFries && document.getElementById("kiosk-upsize-fries")?.checked) {
             extraCost += 16;
             comboText += "＋大薯";
