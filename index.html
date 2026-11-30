@@ -7,7 +7,12 @@
   <!-- PWA：讓瀏覽器找到安裝資訊與 APP 圖示 -->
   <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#06C167" />
-  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <meta name="description" content="美味快點 FoodOrder：線上點餐與外送平台" />
+  <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png" />
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="美味快點" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
@@ -352,7 +357,7 @@
   <footer class="border-t border-neutral-200 bg-neutral-50 mt-12">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 py-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-neutral-500">
       <p class="font-semibold text-neutral-700">美味快點 FoodOrder｜點餐管理系統期末專題展示</p>
-      <p id="storage-mode-badge">支援真實 Google 帳號登入與雙模式資料同步</p>
+      <p id="storage-mode-badge">Google 登入 · 資料目前儲存於此裝置（雲端同步開發中）</p>
     </div>
   </footer>
 
@@ -3504,7 +3509,11 @@
           return;
         }
 
-        const key = "g_" + email.split("@")[0].replace(/[^a-z0-9_]/g, "");
+        // 以 Google 唯一 ID (sub) 識別帳號；相容舊版「g_信箱前綴」的帳號
+        const legacyKey = "g_" + email.split("@")[0].replace(/[^a-z0-9_]/g, "");
+        let key = Object.keys(USERS).find(k => USERS[k].google_sub && USERS[k].google_sub === gSub);
+        if (!key && USERS[legacyKey] && USERS[legacyKey].google_email === email) key = legacyKey;
+        if (!key) key = "g_" + gSub;
         if (!USERS[key]) {
           USERS[key] = {
             username: key,
@@ -3858,7 +3867,7 @@
     // 初始化
     window.addEventListener("load", () => {
       renderGoogleSignInButtons();
-      detectPythonBackend();
+      // 雲端同步（Firebase）尚未接上；GitHub Pages 沒有 /api，所以不再探測 Flask 後端。
     });
     switchTab("home");
   </script>

@@ -1,6 +1,7 @@
 // FoodOrder Service Worker - GitHub Pages 專案路徑 /Gastron/
-const CACHE_NAME = "foodorder-cache-v2";
+const CACHE_NAME = "foodorder-cache-v3";
 const APP_BASE = new URL("./", self.location.href);
+const STATIC_CDN_HOSTS = ["cdn.tailwindcss.com", "fonts.googleapis.com", "fonts.gstatic.com"];
 const INDEX_URL = new URL("index.html", APP_BASE).href;
 
 self.addEventListener("install", (event) => {
@@ -17,7 +18,11 @@ self.addEventListener("install", (event) => {
     const optionalFiles = [
       new URL("manifest.json", APP_BASE).href,
       new URL("icons/icon-192.png", APP_BASE).href,
-      new URL("icons/icon-512.png", APP_BASE).href
+      new URL("icons/icon-512.png", APP_BASE).href,
+      new URL("icons/icon-maskable-192.png", APP_BASE).href,
+      new URL("icons/icon-maskable-512.png", APP_BASE).href,
+      new URL("icons/apple-touch-icon.png", APP_BASE).href,
+      new URL("icons/favicon-32.png", APP_BASE).href
     ];
 
     await Promise.all(optionalFiles.map(async (url) => {
@@ -52,8 +57,22 @@ self.addEventListener("fetch", (event) => {
 
   const url = new URL(request.url);
 
-  // 不攔截 Google、CDN 等外部資源。
-  if (url.origin !== self.location.origin) return;
+  // 只快取樣式與字型 CDN（離線時畫面才不會跑版）；
+  // 其他外部資源（Google 登入、Firebase、地圖等）一律不攔截。
+  if (url.origin !== self.location.origin) {
+    if (STATIC_CDN_HOSTS.includes(url.hostname)) {
+      event.respondWith((async () => {
+        const cache = await caches.open(CACHE_NAME);
+        const cached = await cache.match(request);
+        const network = fetch(request).then((res) => {
+          if (res && (res.ok || res.type === "opaque")) cache.put(request, res.clone());
+          return res;
+        }).catch(() => cached);
+        return cached || network;
+      })());
+    }
+    return;
+  }
 
   // GitHub Pages 沒有 Flask API；API 請求交給瀏覽器正常處理。
   if (url.pathname.includes("/api/")) return;
