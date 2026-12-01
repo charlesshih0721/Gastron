@@ -17,7 +17,44 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <!-- Firebase：Google 登入 + Firestore 雲端同步 -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut }
+      from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+    import { getFirestore, doc, getDoc, setDoc, onSnapshot, serverTimestamp }
+      from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBC-ad131YpocBsZkWlRuD_T7HVfQmBlBw",
+      authDomain: "foodorder-961f8.firebaseapp.com",
+      projectId: "foodorder-961f8",
+      storageBucket: "foodorder-961f8.firebasestorage.app",
+      messagingSenderId: "951630686433",
+      appId: "1:951630686433:web:00a932303f555f1c5bafa0",
+      measurementId: "G-8Z11JFYVHM"
+    };
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    // 每位使用者一份文件：users/{uid}，內容 payload 是整個會員物件（含訂單）的 JSON 字串
+    window.FB = {
+      signIn: () => signInWithPopup(auth, new GoogleAuthProvider()),
+      signOut: () => signOut(auth),
+      loadUser: async (uid) => {
+        const snap = await getDoc(doc(db, "users", uid));
+        return snap.exists() ? (snap.data().payload || null) : null;
+      },
+      saveUser: (uid, payload) =>
+        setDoc(doc(db, "users", uid), { payload, updatedAt: serverTimestamp() }),
+      listen: (uid, cb) =>
+        onSnapshot(doc(db, "users", uid), (snap) => {
+          if (snap.exists() && !snap.metadata.hasPendingWrites) cb(snap.data().payload);
+        })
+    };
+    onAuthStateChanged(auth, (u) => { if (window.onFirebaseAuth) window.onFirebaseAuth(u); });
+  </script>
   <script>
     tailwind.config = {
       theme: {
@@ -357,7 +394,7 @@
   <footer class="border-t border-neutral-200 bg-neutral-50 mt-12">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 py-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-neutral-500">
       <p class="font-semibold text-neutral-700">美味快點 FoodOrder｜點餐管理系統期末專題展示</p>
-      <p id="storage-mode-badge">Google 登入 · 資料目前儲存於此裝置（雲端同步開發中）</p>
+      <p id="storage-mode-badge">Google 登入 · 訂單與記錄雲端同步（電腦／手機互通）</p>
     </div>
   </footer>
 
@@ -1444,6 +1481,9 @@
 
     let USERS = loadUsersFromStorage();
     let CURRENT_USER_KEY = null; // 預設未登入，顯示「登入」
+    // --- 雲端同步狀態 ---
+    let CLOUD_UID = null, cloudUnsub = null, cloudPushTimer = null;
+    let cloudLastPayload = "", authInteractive = false;
     let GUEST_CART = [];
     let GUEST_ADDRESS = "台中市霧峰區吉峰東路168號（朝陽科技大學）";
     let GUEST_ADDRESS_NOTE = "";
@@ -1475,6 +1515,7 @@
       } catch (e) {
         console.warn("無法寫入 localStorage", e);
       }
+      schedulePush();
     }
 
     function escapeHtml(str) {
@@ -3025,7 +3066,7 @@
         ? `${firstRest.name}（${firstRest.address}）`
         : `${u.address}${u.address_note ? `（${u.address_note}）` : ""}`;
 
-      const orderId = "ORD-" + Date.now().toString().slice(-6);
+      const orderId = "ORD-" + Date.now().toString(36).toUpperCase() + Math.random().toString(36).slice(2, 4).toUpperCase();
       const newOrder = {
         order_id: orderId,
         created_at: formatRelativeDate(0),
@@ -3488,104 +3529,119 @@
       return JSON.parse(jsonPayload);
     }
 
-    function handleGoogleCredentialResponse(response) {
+    // ==========================================
+    // Firebase 登入與雲端同步
+    // ==========================================
+    function schedulePush() {
+      if (!CLOUD_UID || CURRENT_USER_KEY !== "g_" + CLOUD_UID || !window.FB) return;
+      clearTimeout(cloudPushTimer);
+      cloudPushTimer = setTimeout(cloudFlush, 800);
+    }
+
+    async function cloudFlush() {
+      clearTimeout(cloudPushTimer);
+      cloudPushTimer = null;
+      if (!CLOUD_UID || !window.FB) return;
+      const u = USERS["g_" + CLOUD_UID];
+      if (!u) return;
+      const payload = JSON.stringify(u);
+      if (payload === cloudLastPayload) return;
       try {
-        const profile = decodeJwtPayload(response.credential);
-        const gSub = profile.sub;
-        const email = (profile.email || "").toLowerCase();
-        const name = profile.name || email.split("@")[0];
-        const picture = profile.picture || "";
+        await FB.saveUser(CLOUD_UID, payload);
+        cloudLastPayload = payload;
+      } catch (e) {
+        console.warn("雲端儲存失敗", e);
+        showToast("雲端同步失敗，資料已先存在此裝置");
+      }
+    }
 
-        if (googleModalPurpose === "bind" && isLoggedIn()) {
-          const u = getUser();
-          u.google_sub = gSub;
-          u.google_email = email;
-          u.google_picture = picture;
-          saveUsers();
-          syncUserToBackend(u);
-          renderAccountModal();
-          renderHeader();
-          showToast(`已成功繫結真實 Google 帳號：${email}`);
-          return;
-        }
+    // 另一台裝置改了資料 → 這裡收到
+    function applyRemote(payload) {
+      if (!CLOUD_UID || !payload || payload === cloudLastPayload) return;
+      try {
+        const key = "g_" + CLOUD_UID;
+        const data = JSON.parse(payload);
+        data.username = key;
+        USERS[key] = data;
+        cloudLastPayload = payload;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(USERS));
+        if (CURRENT_USER_KEY === key) renderActiveView();
+      } catch (e) {
+        console.warn("雲端資料格式錯誤", e);
+      }
+    }
 
-        // 以 Google 唯一 ID (sub) 識別帳號；相容舊版「g_信箱前綴」的帳號
-        const legacyKey = "g_" + email.split("@")[0].replace(/[^a-z0-9_]/g, "");
-        let key = Object.keys(USERS).find(k => USERS[k].google_sub && USERS[k].google_sub === gSub);
-        if (!key && USERS[legacyKey] && USERS[legacyKey].google_email === email) key = legacyKey;
-        if (!key) key = "g_" + gSub;
-        if (!USERS[key]) {
-          USERS[key] = {
-            username: key,
-            display_name: name,
-            phone: "",
-            birthday: "",
-            address: GUEST_ADDRESS,
-            address_note: "",
-            is_vip: false,
-            google_sub: gSub,
-            google_email: email,
-            google_picture: picture,
-            carrier_code: "",
-            saved_cards: [...DEFAULT_SAVED_CARDS],
-            favorites: ["r7"],
-            cart: [],
-            orders: []
+    window.onFirebaseAuth = async function (fbUser) {
+      if (!fbUser) return; // 登出由 logoutUser 處理
+      const uid = fbUser.uid, key = "g_" + uid;
+      if (CLOUD_UID === uid && CURRENT_USER_KEY === key) return;
+      const interactive = authInteractive;
+      const purpose = googleModalPurpose;
+      try {
+        const remote = await FB.loadUser(uid);
+        let user = remote ? JSON.parse(remote) : null;
+        const email = (fbUser.email || "").toLowerCase();
+        if (!user) {
+          // 第一次用這個 Google 帳號：若是「繫結」就把目前帳號資料搬上雲端
+          const seed = (interactive && purpose === "bind" && isLoggedIn()) ? JSON.parse(JSON.stringify(getUser())) : null;
+          user = seed || {
+            display_name: fbUser.displayName || email.split("@")[0],
+            phone: "", birthday: "", address: GUEST_ADDRESS, address_note: "",
+            is_vip: false, carrier_code: "",
+            saved_cards: [...DEFAULT_SAVED_CARDS], favorites: ["r7"], cart: [], orders: []
           };
-        } else {
-          USERS[key].google_sub = gSub;
-          USERS[key].google_email = email;
-          USERS[key].google_picture = picture;
-          if (!USERS[key].display_name) USERS[key].display_name = name;
         }
+        user.username = key;
+        user.google_sub = uid;
+        user.google_email = email;
+        user.google_picture = fbUser.photoURL || "";
+        if (!user.display_name) user.display_name = fbUser.displayName || email.split("@")[0];
 
+        USERS[key] = user;
+        CLOUD_UID = uid;
         CURRENT_USER_KEY = key;
-        mergeGuestCartIntoUser(USERS[key]);
-        saveUsers();
-        syncUserToBackend(USERS[key]);
-        closeLoginModal();
-        showToast(`已透過真實 Google 帳戶登入：${name}`);
+        cloudLastPayload = remote || "";
+        mergeGuestCartIntoUser(user);
+        saveUsers(); // 新帳號或有變動時會自動上傳
+        if (cloudUnsub) cloudUnsub();
+        cloudUnsub = FB.listen(uid, applyRemote);
+
+        if (interactive) {
+          closeLoginModal();
+          showToast(`已透過 Google 登入：${user.display_name}`);
+        }
         renderActiveView();
       } catch (err) {
-        console.error("Google 憑證解析失敗", err);
-        showToast("Google 登入驗證發生錯誤，請再試一次");
+        console.error("雲端登入流程失敗", err);
+        showToast("雲端資料讀取失敗，請確認網路後再試一次");
+      }
+    };
+
+    async function firebaseSignInClick(purpose) {
+      if (!window.FB) return showToast("雲端服務尚未載入，請檢查網路後重新整理");
+      googleModalPurpose = purpose || googleModalPurpose;
+      authInteractive = true;
+      try {
+        await FB.signIn();
+      } catch (e) {
+        if (e.code !== "auth/popup-closed-by-user" && e.code !== "auth/cancelled-popup-request") {
+          showToast("Google 登入失敗：" + (e.code || e.message));
+        }
+      } finally {
+        authInteractive = false;
       }
     }
 
     function renderGoogleSignInButtons() {
-      try {
-        if (!window.google || !google.accounts || !google.accounts.id) return;
-        google.accounts.id.initialize({
-          client_id: GOOGLE_CLIENT_ID,
-          callback: handleGoogleCredentialResponse
-        });
-
-        const loginContainer = document.getElementById("g-signin-btn-login");
-        if (loginContainer) {
-          loginContainer.innerHTML = "";
-          google.accounts.id.renderButton(loginContainer, {
-            theme: "outline",
-            size: "large",
-            width: 340,
-            text: "continue_with",
-            shape: "pill",
-            logo_alignment: "left"
-          });
-        }
-
-        const bindContainer = document.getElementById("g-signin-btn-bind");
-        if (bindContainer && !bindContainer.classList.contains("hidden")) {
-          bindContainer.innerHTML = "";
-          google.accounts.id.renderButton(bindContainer, {
-            theme: "filled_blue",
-            size: "medium",
-            text: "signin_with",
-            shape: "pill"
-          });
-        }
-      } catch (e) {
-        console.warn("Google Sign-In 按鈕初始化略過（非授權網域或離線環境）", e);
-      }
+      const googleG = '<svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.6 5.9c4.4-4.1 7-10.1 7-17.6z"/><path fill="#FBBC05" d="M10.5 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.2.8-4.7l-7.9-6.1C.9 16.4 0 20.1 0 24s.9 7.6 2.6 10.8l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.9 2.3-8.3 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>';
+      const mk = (id, purpose) => {
+        const c = document.getElementById(id);
+        if (!c) return;
+        c.innerHTML = `<button type="button" onclick="firebaseSignInClick('${purpose}')" class="w-full flex items-center justify-center gap-3 px-5 py-3 rounded-full border border-neutral-300 bg-white hover:bg-neutral-50 font-bold text-sm text-neutral-800">${googleG}<span>使用 Google 帳號繼續</span></button>`;
+      };
+      mk("g-signin-btn-login", "login");
+      const bind = document.getElementById("g-signin-btn-bind");
+      if (bind && !bind.classList.contains("hidden")) mk("g-signin-btn-bind", "bind");
     }
 
     async function detectPythonBackend() {
@@ -3776,7 +3832,17 @@
       showToast("已解除手機條碼載具綁定");
     }
 
-    function logoutUser() {
+    async function logoutUser() {
+      if (CLOUD_UID && CURRENT_USER_KEY === "g_" + CLOUD_UID) {
+        const key = CURRENT_USER_KEY;
+        await cloudFlush();
+        if (cloudUnsub) { cloudUnsub(); cloudUnsub = null; }
+        try { await FB.signOut(); } catch (e) { console.warn(e); }
+        CLOUD_UID = null;
+        cloudLastPayload = "";
+        delete USERS[key]; // 共用電腦不留下雲端帳號資料，下次登入再從雲端載入
+        saveUsers();
+      }
       CURRENT_USER_KEY = null;
       promoCode = "";
       closeAccountModal();
